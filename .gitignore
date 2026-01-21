@@ -1,0 +1,16 @@
+dist/disabled_routes.json
+dist/VPNRouteManager.exe
+build/VPNRouteManager/Analysis-00.toc
+build/VPNRouteManager/base_library.zip
+build/VPNRouteManager/EXE-00.toc
+build/VPNRouteManager/PKG-00.toc
+build/VPNRouteManager/PYZ-00.pyz
+build/VPNRouteManager/PYZ-00.toc
+build/VPNRouteManager/VPNRouteManager.pkg
+build/VPNRouteManager/warn-VPNRouteManager.txt
+build/VPNRouteManager/xref-VPNRouteManager.html
+build/VPNRouteManager/localpycs/pyimod01_archive.pyc
+build/VPNRouteManager/localpycs/pyimod02_importers.pyc
+build/VPNRouteManager/localpycs/pyimod03_ctypes.pyc
+build/VPNRouteManager/localpycs/pyimod04_pywin32.pyc
+build/VPNRouteManager/localpycs/struct.pyc
