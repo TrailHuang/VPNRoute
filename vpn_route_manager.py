@@ -137,6 +137,10 @@ class VPNRouteManager:
         # 创建白名单配置标签页
         self.create_whitelist_tab()
 
+        # 配置根窗口列权重，确保主框架填充整个窗口
+        self.root.columnconfigure(0, weight=1)
+        self.root.rowconfigure(0, weight=1)
+
     def load_routes(self):
         """加载路由表"""
         try:
