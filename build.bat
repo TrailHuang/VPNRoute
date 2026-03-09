@@ -1,19 +1,33 @@
 @echo off
-chcp 936 >nul
+chcp 65001 >nul
 echo Building VPN Route Manager...
 echo.
 
+REM Version configuration
+set VERSION=1.0.0
+
+REM Generate build time
+for /f "tokens=2 delims==" %%a in ('wmic os get localdatetime /value') do set datetime=%%a
+set build_time=%datetime:~0,4%-%datetime:~4,2%-%datetime:~6,2% %datetime:~8,2%:%datetime:~10,2%:%datetime:~12,2%
+
+echo Version: %VERSION%
+echo Build Time: %build_time%
+echo.
+
 echo Checking PyInstaller installation...
-pyinstaller --version >nul 2>&1
+python -m pyinstaller --version >nul 2>&1
 if %errorlevel% neq 0 (
     echo Installing PyInstaller...
     pip install pyinstaller
     if %errorlevel% neq 0 (
-        echo Failed to install PyInstaller!
-        pause
-        exit /b 1
+        echo Warning: PyInstaller installation may have failed, but continuing build...
+        echo.
+    ) else (
+        echo PyInstaller installed successfully!
+        echo.
     )
-    echo PyInstaller installed successfully!
+) else (
+    echo PyInstaller is already installed.
     echo.
 )
 
@@ -26,7 +40,7 @@ echo Starting compilation...
 echo.
 
 echo Building executable with PyInstaller...
-pyinstaller --onefile --windowed  --name VPNRouteManager vpn_route_manager.py
+python -m PyInstaller --onefile --windowed --name VPNRouteManager vpn_route_manager.py
 
 if %errorlevel% neq 0 (
     echo.

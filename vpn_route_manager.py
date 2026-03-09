@@ -9,12 +9,47 @@ import os
 import tempfile
 import logging
 import datetime
+import sys
 from typing import List, Dict, Tuple
+
+# 处理打包后的路径问题
+try:
+    # PyInstaller打包后的路径
+    base_path = sys._MEIPASS
+except Exception:
+    # 开发环境的路径
+    base_path = os.path.abspath(os.path.dirname(__file__))
 
 class VPNRouteManager:
     def __init__(self, root):
         self.root = root
-        self.root.title("Windows 路由管理器")
+
+        # 版本信息处理
+        # 如果是打包后的版本，使用打包时的时间作为编译时间
+        # 如果是开发版本，使用运行时的时间
+        try:
+            # 检查是否是打包版本
+            if hasattr(sys, '_MEIPASS'):
+                # 打包版本：使用打包时的时间戳
+                # 这里我们使用文件修改时间作为编译时间
+                exe_path = sys.executable
+                if os.path.exists(exe_path):
+                    build_timestamp = os.path.getmtime(exe_path)
+                    self.build_time = datetime.datetime.fromtimestamp(build_timestamp).strftime("%Y-%m-%d %H:%M:%S")
+                else:
+                    self.build_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                self.version = "1.0.0"
+            else:
+                # 开发版本：使用运行时的时间
+                self.version = "1.0.0(development)"
+                self.build_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        except Exception:
+            # 异常情况下使用默认值
+            self.version = "1.0.0"
+            self.build_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        # 设置窗口标题，包含版本号
+        self.root.title(f"Windows 路由管理器 v{self.version}")
         self.root.geometry("1000x700")
 
         # 存储路由信息
@@ -140,6 +175,19 @@ class VPNRouteManager:
         # 配置根窗口列权重，确保主框架填充整个窗口
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(0, weight=1)
+
+        # 添加状态栏，显示版本和编译时间
+        status_frame = ttk.Frame(self.root, padding="5")
+        status_frame.grid(row=1, column=0, sticky=(tk.W, tk.E))
+
+        version_label = ttk.Label(status_frame, text=f"版本: v{self.version}")
+        version_label.pack(side=tk.LEFT, padx=10)
+
+        build_label = ttk.Label(status_frame, text=f"编译时间: {self.build_time}")
+        build_label.pack(side=tk.LEFT, padx=10)
+
+        # 配置状态栏权重
+        self.root.rowconfigure(1, weight=0)
 
     def load_routes(self):
         """加载路由表"""
