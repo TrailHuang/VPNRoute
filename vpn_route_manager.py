@@ -10,6 +10,7 @@ import tempfile
 import logging
 import datetime
 import sys
+from pathlib import Path
 from typing import List, Dict, Tuple
 
 # 处理打包后的路径问题
@@ -60,14 +61,17 @@ class VPNRouteManager:
         self.disabled_route_vars = []  # 存储禁用路由的复选框变量
         self.whitelist_routes = []  # 存储白名单路由
 
+        # 获取用户应用缓存目录
+        self.app_data_dir = self._get_app_data_dir()
+
         # 禁用路由配置文件路径
-        self.disabled_routes_file = os.path.join(tempfile.gettempdir(), "disabled_routes.json")
+        self.disabled_routes_file = os.path.join(self.app_data_dir, "disabled_routes.json")
 
         # 白名单配置文件路径
-        self.whitelist_file = os.path.join(tempfile.gettempdir(), "route_whitelist.json")
+        self.whitelist_file = os.path.join(self.app_data_dir, "route_whitelist.json")
 
         # 日志文件路径
-        self.log_file = os.path.join(tempfile.gettempdir(), "vpn_route_manager.log")
+        self.log_file = os.path.join(self.app_data_dir, "vpn_route_manager.log")
 
         # 接口索引缓存字典 {interface_ip: interface_index}
         self.interface_index_cache = {}
@@ -1404,6 +1408,33 @@ class VPNRouteManager:
             # 消息框关闭后刷新显示
             self.root.after(0, self.refresh_routes)
             self.root.after(0, self.update_disabled_routes_list)
+
+    def _get_app_data_dir(self):
+        """获取应用数据目录"""
+        try:
+            if sys.platform == 'win32':
+                # Windows: 使用 LOCALAPPDATA 环境变量
+                app_data = os.environ.get('LOCALAPPDATA')
+                if not app_data:
+                    # 如果环境变量不存在，使用用户目录下的 AppData\Local
+                    app_data = os.path.join(Path.home(), 'AppData', 'Local')
+            elif sys.platform == 'darwin':
+                # macOS: 使用 ~/Library/Application Support
+                app_data = os.path.join(Path.home(), 'Library', 'Application Support')
+            else:
+                # Linux: 使用 ~/.local/share 或 XDG_DATA_HOME
+                app_data = os.environ.get('XDG_DATA_HOME', os.path.join(Path.home(), '.local', 'share'))
+
+            # 创建应用专属目录
+            app_dir = os.path.join(app_data, 'VPNRouteManager')
+            os.makedirs(app_dir, exist_ok=True)
+
+            return app_dir
+        except Exception as e:
+            # 如果获取失败，回退到用户主目录
+            fallback_dir = os.path.join(Path.home(), '.vpn_route_manager')
+            os.makedirs(fallback_dir, exist_ok=True)
+            return fallback_dir
 
     def _setup_logging(self):
         """设置日志记录配置"""
